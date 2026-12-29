@@ -222,7 +222,7 @@ vim.api.nvim_create_user_command('CspellAddWord', function()
     -- Re-run the linter
     vim.cmd 'edit'         -- reload the buffer
     vim.diagnostic.reset() -- clear existing diagnostics
-    vim.cmd 'LspRestart'   -- restart LSP to refresh diagnostics
+    vim.cmd 'lsp restart'  -- restart LSP to refresh diagnostics
   else
     vim.notify('Failed to open cspell dictionary file.', vim.log.levels.ERROR)
   end
