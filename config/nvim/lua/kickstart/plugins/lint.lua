@@ -12,28 +12,21 @@ return {
         diagnostic.severity = vim.diagnostic.severity.HINT
         return diagnostic
       end)
-      lint.linters.cspell.args = {
-        -- '--unique',
-        '--no-color',
-        '--no-progress',
-        '--no-summary',
+      -- Added to the linters' own arguments, which make them read the buffer from stdin
+      vim.list_extend(lint.linters.cspell.args, {
         '--config',
         -- NB! keep in sync with the one in `init.lua`
         vim.fn.expand '$HOME/.config/cspell/cspell.json',
-      }
+      })
 
-      local markdownlint = lint.linters.markdownlint
-      markdownlint.args = {
-        '--disable',
-        'MD013',
-        -- 'MD036',
-      }
+      vim.list_extend(lint.linters.markdownlint.args, { '--disable', 'MD013' })
 
       -- Configure linters
       lint.linters_by_ft = {
         markdown = { 'markdownlint', 'cspell' },
-        bash = { 'shellcheck', 'cspell' },
-        sh = { 'shellcheck', 'cspell' },
+        -- shellcheck diagnostics come from the bash language server
+        bash = { 'cspell' },
+        sh = { 'cspell' },
         rust = { 'cspell' },
         javascript = { 'cspell' },
         javascriptreact = { 'cspell' },
@@ -99,7 +92,7 @@ return {
       -- Create autocommand which carries out the actual linting
       -- on the specified events.
       local lint_augroup = vim.api.nvim_create_augroup('lint', { clear = true })
-      vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
+      vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost' }, {
         group = lint_augroup,
         callback = function()
           -- Only run the linter in buffers that you can modify in order to

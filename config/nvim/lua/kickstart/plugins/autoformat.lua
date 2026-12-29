@@ -1,4 +1,4 @@
-return {
+return { -- Autoformat
   'stevearc/conform.nvim',
   event = { 'BufWritePre' },
   cmd = { 'ConformInfo' },
@@ -12,33 +12,58 @@ return {
       desc = '[F]ormat buffer',
     },
   },
-  opts = {
-    notify_on_error = false,
-    format_on_save = function(bufnr)
-      -- Disable "format_on_save lsp_fallback" for languages that don't
-      -- have a well standardized coding style. You can add additional
-      -- languages here or re-enable it for the disabled ones.
-      local disable_filetypes = {}
-      local lsp_format_opt
-      if disable_filetypes[vim.bo[bufnr].filetype] then
-        lsp_format_opt = 'never'
-      else
-        lsp_format_opt = 'fallback'
-      end
-      return {
-        timeout_ms = 500,
-        lsp_format = lsp_format_opt,
-      }
-    end,
-    formatters_by_ft = {
-      -- bash = { 'shfmt', 'shellcheck' },
-      -- zsh = { 'shfmt', 'shellcheck' },
-      sh = { 'shfmt' },
-    },
-    formatters = {
-      shfmt = {
-        prepend_args = { '-i', '4' },
+  opts = function()
+    local root_file = require('conform.util').root_file
+
+    -- oxfmt formats web files where the project has a config for it, otherwise the language server formats.
+    --  Prettier is kept for templates only, where its plugins (Jinja) have no oxfmt counterpart.
+    local web = { 'oxfmt' }
+    local templates = { 'prettier', 'oxfmt', stop_after_first = true }
+
+    return {
+      notify_on_error = false,
+      -- A project formatter without its config file is skipped on purpose
+      notify_no_formatters = false,
+      format_on_save = function(bufnr)
+        -- Committed migrations are frozen by their checksum, so SQL is only formatted on request (<leader>f)
+        if vim.bo[bufnr].filetype == 'sql' then
+          return
+        end
+        -- Filetypes without a formatter below are formatted by their language server
+        return { timeout_ms = 500, lsp_format = 'fallback' }
+      end,
+      formatters_by_ft = {
+        css = web,
+        html = templates,
+        htmldjango = { 'prettier' },
+        javascript = web,
+        javascriptreact = web,
+        json = web,
+        jsonc = web,
+        lua = { 'stylua' },
+        markdown = web,
+        rust = { lsp_format = 'prefer' }, -- rust-analyzer runs rustfmt with the crate's edition
+        sh = { 'shfmt' },
+        sql = { 'pg_format' },
+        toml = { 'taplo', 'oxfmt', stop_after_first = true },
+        typescript = web,
+        typescriptreact = web,
+        typst = { 'typstyle' }, -- The command line tool rather than the copy bundled with the language server
+        yaml = web,
       },
-    },
-  },
+      formatters = {
+        shfmt = {
+          prepend_args = { '-i', '4' },
+        },
+        -- Project formatters only run inside a project that has their config file
+        oxfmt = {
+          cwd = root_file { '.oxfmtrc.json', '.oxfmtrc.jsonc', 'oxfmt.config.ts', 'oxfmt.config.mts' },
+          require_cwd = true,
+        },
+        prettier = { require_cwd = true },
+        pg_format = { cwd = root_file { '.pg_format' }, require_cwd = true },
+        taplo = { cwd = root_file { '.taplo.toml', 'taplo.toml' }, require_cwd = true },
+      },
+    }
+  end,
 }
