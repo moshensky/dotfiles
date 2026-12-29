@@ -134,3 +134,10 @@ export GPG_TTY=$(tty)
 
 # The autocomplete
 eval "$(ops completions bash)"
+
+eval "$(direnv hook bash)"
+
+eval "$(snapvrt completions bash)"
+eval "$(ops completions bash)"
+eval "$(snapvrt completions bash)"
+eval "$(ltypst completions bash)"
