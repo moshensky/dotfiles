@@ -15,9 +15,9 @@ return { -- Autoformat
   opts = function()
     local root_file = require('conform.util').root_file
 
-    -- The project decides: whichever of these it has a config for runs, otherwise the language server formats.
-    --  With both configured, oxfmt wins, except for stylesheets and templates.
-    local web = { 'oxfmt', 'prettier', stop_after_first = true }
+    -- oxfmt formats web files where the project has a config for it, otherwise the language server formats.
+    --  Prettier is kept for templates only, where its plugins (Jinja) have no oxfmt counterpart.
+    local web = { 'oxfmt' }
     local templates = { 'prettier', 'oxfmt', stop_after_first = true }
 
     return {
@@ -33,7 +33,7 @@ return { -- Autoformat
         return { timeout_ms = 500, lsp_format = 'fallback' }
       end,
       formatters_by_ft = {
-        css = templates,
+        css = web,
         html = templates,
         htmldjango = { 'prettier' },
         javascript = web,
