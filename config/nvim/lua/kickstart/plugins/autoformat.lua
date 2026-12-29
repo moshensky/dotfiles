@@ -15,16 +15,27 @@ return { -- Autoformat
   opts = function()
     local root_file = require('conform.util').root_file
 
-    -- The project decides: whichever of these it has a config for runs, otherwise the language server formats
+    -- The project decides: whichever of these it has a config for runs, otherwise the language server formats.
+    --  With both configured, oxfmt wins, except for stylesheets and templates.
     local web = { 'oxfmt', 'prettier', stop_after_first = true }
+    local templates = { 'prettier', 'oxfmt', stop_after_first = true }
 
     return {
       notify_on_error = false,
-      -- Filetypes without a formatter below are formatted by their language server
-      format_on_save = { timeout_ms = 500, lsp_format = 'fallback' },
+      -- A project formatter without its config file is skipped on purpose
+      notify_no_formatters = false,
+      format_on_save = function(bufnr)
+        -- Committed migrations are frozen by their checksum, so SQL is only formatted on request (<leader>f)
+        if vim.bo[bufnr].filetype == 'sql' then
+          return
+        end
+        -- Filetypes without a formatter below are formatted by their language server
+        return { timeout_ms = 500, lsp_format = 'fallback' }
+      end,
       formatters_by_ft = {
-        css = web,
-        html = web,
+        css = templates,
+        html = templates,
+        htmldjango = { 'prettier' },
         javascript = web,
         javascriptreact = web,
         json = web,
@@ -34,9 +45,10 @@ return { -- Autoformat
         rust = { lsp_format = 'prefer' }, -- rust-analyzer runs rustfmt with the crate's edition
         sh = { 'shfmt' },
         sql = { 'pg_format' },
-        toml = { 'oxfmt' },
+        toml = { 'taplo', 'oxfmt', stop_after_first = true },
         typescript = web,
         typescriptreact = web,
+        typst = { 'typstyle' }, -- The command line tool rather than the copy bundled with the language server
         yaml = web,
       },
       formatters = {
@@ -50,6 +62,7 @@ return { -- Autoformat
         },
         prettier = { require_cwd = true },
         pg_format = { cwd = root_file { '.pg_format' }, require_cwd = true },
+        taplo = { cwd = root_file { '.taplo.toml', 'taplo.toml' }, require_cwd = true },
       },
     }
   end,
