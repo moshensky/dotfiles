@@ -26,6 +26,7 @@ return { -- Highlight, edit, and navigate code
       'toml',
       'tsx',
       'typescript',
+      'typst',
       'yaml',
       -- Occasional
       'c',

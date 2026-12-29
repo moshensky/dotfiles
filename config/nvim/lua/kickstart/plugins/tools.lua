@@ -29,6 +29,7 @@ return {
         'oxlint',
         'postgres-language-server',
         'terraform-ls',
+        'tinymist',
         'typescript-language-server',
         'yaml-language-server',
         -- Formatters, used in `autoformat.lua`

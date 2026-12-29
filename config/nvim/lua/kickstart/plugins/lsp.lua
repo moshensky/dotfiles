@@ -153,6 +153,7 @@ return {
         'postgres_lsp',
         'rust_analyzer',
         'terraformls',
+        'tinymist',
         'ts_ls',
         'yamlls',
       }
