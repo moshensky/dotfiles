@@ -52,9 +52,6 @@ return { -- Autoformat
         yaml = web,
       },
       formatters = {
-        shfmt = {
-          prepend_args = { '-i', '4' },
-        },
         -- Project formatters only run inside a project that has their config file
         oxfmt = {
           cwd = root_file { '.oxfmtrc.json', '.oxfmtrc.jsonc', 'oxfmt.config.ts', 'oxfmt.config.mts' },

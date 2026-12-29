@@ -51,18 +51,16 @@ return { -- Fuzzy Finder (files, lsp, etc)
       -- You can put your default mappings / updates / etc. in here
       --  All the info you're looking for is in `:help telescope.setup()`
       --
-      defaults = {
-        mappings = {
-          -- i = {
-          --   -- ['<c-enter>'] = 'to_fuzzy_refine',
-          --   ['dd'] = actions.delete_buffer,
-          -- },
-          n = {
-            ['dd'] = actions.delete_buffer,
+      pickers = {
+        -- Only in this picker: entries of the others are not buffers, there `dd` raises an error
+        buffers = {
+          mappings = {
+            n = {
+              ['dd'] = actions.delete_buffer,
+            },
           },
         },
       },
-      -- pickers = {}
       extensions = {
         ['ui-select'] = {
           require('telescope.themes').get_dropdown(),
@@ -73,7 +71,6 @@ return { -- Fuzzy Finder (files, lsp, etc)
     -- Enable Telescope extensions if they are installed
     pcall(require('telescope').load_extension, 'fzf')
     pcall(require('telescope').load_extension, 'ui-select')
-    pcall(require('telescope').load_extension, 'noice')
 
     -- See `:help telescope.builtin`
     local builtin = require 'telescope.builtin'
