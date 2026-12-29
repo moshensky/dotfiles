@@ -177,8 +177,21 @@ vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 -- Diagnostic keymaps
 vim.keymap.set('n', '<leader>qq', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 vim.keymap.set('n', '<leader>qf', vim.diagnostic.open_float, { desc = 'Open diagnostic [F]loat list' })
-vim.keymap.set('n', '<leader>qn', vim.diagnostic.goto_next, { desc = 'Diagnostic goto [N]ext' })
-vim.keymap.set('n', '<leader>qp', vim.diagnostic.goto_prev, { desc = 'Diagnostic goto [P]revious' })
+---@param count integer
+local function diagnostic_jump(count)
+  return function()
+    vim.diagnostic.jump {
+      count = count,
+      on_jump = function(diagnostic, bufnr)
+        if diagnostic then
+          vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false }
+        end
+      end,
+    }
+  end
+end
+vim.keymap.set('n', '<leader>qn', diagnostic_jump(1), { desc = 'Diagnostic goto [N]ext' })
+vim.keymap.set('n', '<leader>qp', diagnostic_jump(-1), { desc = 'Diagnostic goto [P]revious' })
 
 --  Control the size of splits (heigth/width)
 vim.keymap.set('n', '<M-h>', '<c-w>5<')
@@ -222,12 +235,12 @@ vim.keymap.set('n', 'zg', ':CspellAddWord<CR>', { desc = 'Add word to cspell dic
 
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
---  See `:help vim.highlight.on_yank()`
+--  See `:help vim.hl.hl_op()`
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
   callback = function()
-    vim.highlight.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -427,7 +440,6 @@ require('lazy').setup({
   -- require 'kickstart.plugins.autopairs',
   require 'kickstart.plugins.debug',
   -- require 'kickstart.plugins.indent_line',
-  require 'kickstart.plugins.neo-tree',
   -- require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
 
   --  Load plugins from `lua/custom/plugins/*.lua`
